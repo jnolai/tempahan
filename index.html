@@ -35,7 +35,7 @@
 <body class="bg-slate-100/70 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white" x-data="bookingApp()">
 
   <!-- Header -->
-  <header class="bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-sm">
+  <header class="bg-white/85 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-sm">
     <div class="max-w-md md:max-w-4xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
       <div class="flex items-center space-x-3">
         <div class="w-10 h-10 rounded-2xl bg-sky-50 flex items-center justify-center text-sky-600 shadow-sm border border-sky-100">
@@ -79,7 +79,7 @@
           </span>
         </div>
 
-        <span class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 text-xs transition">
+        <span class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 text-xs transition cursor-pointer">
           <i class="fa-regular fa-bell"></i>
         </span>
       </div>
@@ -301,6 +301,29 @@
               </span>
             </div>
 
+            <!-- Tambahan Paparan Ringkas: Tarikh Tempahan & Tajuk Program -->
+            <div class="bg-slate-50/80 border border-slate-100 rounded-2xl p-3 space-y-2 text-xs">
+              <div class="flex items-center space-x-2 text-slate-700">
+                <i class="fa-regular fa-calendar text-sky-600 w-4"></i>
+                <div>
+                  <span class="text-slate-400 text-[10px] block uppercase font-bold">Tarikh Tempahan</span>
+                  <span class="font-bold text-slate-800" x-text="formatDate(searchResult['Tarikh Tempahan'] || searchResult.tarikh)"></span>
+                  <template x-if="(searchResult['Tarikh Tamat'] || searchResult.tarikhTamat) && (searchResult['Tarikh Tamat'] || searchResult.tarikhTamat) !== (searchResult['Tarikh Tempahan'] || searchResult.tarikh)">
+                    <span class="text-slate-500"> hingga <span class="font-bold text-slate-800" x-text="formatDate(searchResult['Tarikh Tamat'] || searchResult.tarikhTamat)"></span></span>
+                  </template>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-2 text-slate-700 pt-1 border-t border-slate-200/60">
+                <i class="fa-solid fa-book-open text-sky-600 w-4 mt-0.5"></i>
+                <div class="flex-1">
+                  <span class="text-slate-400 text-[10px] block uppercase font-bold">Tajuk Program / Latihan</span>
+                  <span class="font-bold text-slate-900 leading-snug" x-text="searchResult['Tajuk Program / Latihan'] || searchResult.tajuk"></span>
+                </div>
+              </div>
+            </div>
+            <!-- / Tamat Tambahan -->
+
             <!-- Banner Paparan Status Pilihan 2 -->
             <div class="rounded-2xl p-3 text-xs leading-relaxed border flex items-start space-x-2.5"
                  :class="{
@@ -336,11 +359,6 @@
               <div><span class="text-slate-400 text-[10px] block">Emel:</span> <span class="font-semibold text-slate-800" x-text="searchResult['Emel Pemohon'] || searchResult.email || '-'"></span></div>
               <div><span class="text-slate-400 text-[10px] block">No. Telefon:</span> <span class="font-semibold text-slate-800" x-text="searchResult['No. Telefon'] || searchResult.telefon || '-'"></span></div>
               <div><span class="text-slate-400 text-[10px] block">Bil. Peserta:</span> <span class="font-semibold text-slate-800" x-text="(searchResult['Bil. Peserta'] || searchResult.peserta || '-') + ' Pax'"></span></div>
-            </div>
-
-            <div class="pt-2 border-t border-slate-100 text-xs">
-              <span class="text-slate-400 text-[10px] block">Tajuk Program:</span>
-              <p class="font-semibold text-slate-800" x-text="searchResult['Tajuk Program / Latihan'] || searchResult.tajuk"></p>
             </div>
 
             <template x-if="searchResult['No. Rujukan Surat'] || searchResult.noRujukan">
