@@ -1029,7 +1029,6 @@ Tingkat 1, Menara DBKL 1`;
             
             if (rStatus !== 'Lulus' && rStatus !== 'Menunggu') return false;
 
-            // Semak pertindihan julat tarikh
             const isOverlap = !(endD < rTarikhMula || startD > rTarikhTamat);
             if (!isOverlap) return false;
 
