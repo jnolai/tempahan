@@ -12,7 +12,23 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     [x-cloak] { display: none !important; }
-    input, select, textarea { font-size: 16px !important; }
+    
+    /* Sekat pemilihan teks (text selection) secara global kecuali input & teks boleh salin */
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    
+    input, select, textarea, .select-all {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+      font-size: 16px !important;
+    }
+
     @media (min-width: 640px) {
       input, select, textarea { font-size: 0.875rem !important; }
     }
@@ -32,7 +48,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100/70 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white" x-data="bookingApp()">
+<body oncontextmenu="return false;" ondragstart="return false;" class="bg-slate-100/70 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white" x-data="bookingApp()">
 
   <!-- Header -->
   <header class="bg-white/85 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-sm">
@@ -291,7 +307,7 @@
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <span class="text-[10px] uppercase font-bold text-slate-400">ID Rekod</span>
-                <div class="font-mono font-bold text-sm text-sky-800" x-text="searchResult['ID Tempahan'] || searchResult.id"></div>
+                <div class="font-mono font-bold text-sm text-sky-800 select-all" x-text="searchResult['ID Tempahan'] || searchResult.id"></div>
               </div>
               <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
                 :class="{
@@ -363,7 +379,7 @@
             <template x-if="searchResult['No. Rujukan Surat'] || searchResult.noRujukan">
               <div class="bg-sky-50/80 border border-sky-100 p-3 rounded-2xl text-xs">
                 <span class="text-sky-700 text-[10px] font-bold uppercase tracking-wider block mb-0.5">No. Rujukan Surat Rasmi:</span>
-                <p class="text-slate-800 font-mono font-bold" x-text="searchResult['No. Rujukan Surat'] || searchResult.noRujukan"></p>
+                <p class="text-slate-800 font-mono font-bold select-all" x-text="searchResult['No. Rujukan Surat'] || searchResult.noRujukan"></p>
               </div>
             </template>
           </div>
@@ -377,7 +393,7 @@
         </template>
       </div>
 
-      <!-- BAHAGIAN KALENDAR AWAM & SENARAI JADUAL PROGRAM (PENTING UNTUK PEMAKLUMAN TARIKH PENUH) -->
+      <!-- BAHAGIAN KALENDAR AWAM & SENARAI JADUAL PROGRAM -->
       <div class="space-y-4">
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
           <div class="flex items-center justify-between mb-4">
@@ -586,7 +602,7 @@
                         <span> s/d <span x-text="formatDate(row['Tarikh Tamat'] || row.tarikhTamat)"></span></span>
                       </template>
                     </div>
-                    <div class="text-[10px] font-mono text-slate-400" x-text="row['ID Tempahan'] || row.id"></div>
+                    <div class="text-[10px] font-mono text-slate-400 select-all" x-text="row['ID Tempahan'] || row.id"></div>
                   </div>
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
                     :class="{
@@ -1074,7 +1090,6 @@
             }
             setTimeout(() => { if (this.copiedType === type) this.copiedType = ''; }, 3500);
           } catch (err) {
-            console.error('Ralat semasa menyalin teks:', err);
             this.showToast('Gagal menyalin teks secara automatik.', 'error');
           }
         },
@@ -1211,7 +1226,7 @@ Tingkat 1, Menara DBKL 1`;
               }
             }
           } catch (e) {
-            console.error('Ralat semasa mengambil data:', e);
+            // Senyap untuk perlindungan konsol
           } finally {
             if (!isBackground) {
               this.loading = false;
@@ -1277,9 +1292,7 @@ Tingkat 1, Menara DBKL 1`;
             let result = {};
             try {
               result = JSON.parse(textResp);
-            } catch (jsonErr) {
-              console.warn('Format JSON tidak sah daripada pelayan:', textResp);
-            }
+            } catch (jsonErr) {}
 
             const assignedId = result.bookingId || result.id || result.idTempahan || backupId;
 
@@ -1296,7 +1309,6 @@ Tingkat 1, Menara DBKL 1`;
             }
 
           } catch (err) {
-            console.error('Ralat semasa menghantar:', err);
             this.successModal.id = backupId;
             this.successModal.data = formDataSnapshot;
             this.successModal.show = true;
@@ -1497,7 +1509,6 @@ Tingkat 1, Menara DBKL 1`;
             const rStart = this.formatDateYMD(r['Tarikh Tempahan'] || r.tarikh);
             const rEnd = this.formatDateYMD(r['Tarikh Tamat'] || r.tarikhTamat || r['Tarikh Tempahan'] || r.tarikh);
             const rStatus = r['Status'] || r.status;
-            // Hanya papar rekod yang Lulus atau Menunggu (aktif) pada kalendar awam
             if (rStatus !== 'Lulus' && rStatus !== 'Menunggu') return false;
             return this.selectedCalendarDate >= rStart && this.selectedCalendarDate <= rEnd;
           });
@@ -1533,6 +1544,93 @@ Tingkat 1, Menara DBKL 1`;
         }
       };
     }
+
+    // =========================================================================
+    // MODUL PERLINDUNGAN KOD (ANTI-INSPECT, ANTI-VIEW SOURCE & ANTI-DEVTOOLS)
+    // =========================================================================
+    (function() {
+      // 1. Sekat Klik Kanan
+      document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        return false;
+      }, false);
+
+      // 2. Sekat Pintasan Papan Kekunci Pembangun (Windows/Linux & Mac)
+      document.addEventListener('keydown', function(e) {
+        // F12
+        if (e.key === 'F12' || e.keyCode === 123) {
+          e.preventDefault();
+          return false;
+        }
+        // Ctrl+Shift+I / J / C / K (Inspect, Console, Element Picker)
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c', 'K', 'k'].includes(e.key)) {
+          e.preventDefault();
+          return false;
+        }
+        // Mac Cmd+Option+I / J / C / U
+        if (e.metaKey && e.altKey && ['I', 'i', 'J', 'j', 'C', 'c', 'U', 'u'].includes(e.key)) {
+          e.preventDefault();
+          return false;
+        }
+        // Ctrl+U / Cmd+U (View Page Source)
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'U' || e.key === 'u' || e.keyCode === 85)) {
+          e.preventDefault();
+          return false;
+        }
+        // Ctrl+S / Cmd+S (Save Page)
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'S' || e.key === 's' || e.keyCode === 83)) {
+          e.preventDefault();
+          return false;
+        }
+        // Ctrl+P / Cmd+P (Print)
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'P' || e.key === 'p' || e.keyCode === 80)) {
+          e.preventDefault();
+          return false;
+        }
+      }, false);
+
+      // 3. Pengesanan DevTools melalui Saiz Tetingkap & Debugger Trap
+      const blockScreen = function() {
+        document.body.innerHTML = `
+          <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;font-family:sans-serif;text-align:center;padding:24px;">
+            <div style="width:64px;height:64px;border-radius:16px;background:rgba(244,63,94,0.15);color:#f43f5e;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px;">&#9888;</div>
+            <h1 style="font-size:18px;font-weight:700;margin:0 0 8px;">Akses Tidak Dibenarkan</h1>
+            <p style="font-size:13px;color:#94a3b8;max-width:360px;line-height:1.5;margin:0 0 20px;">
+              Mod pembangun (Developer Tools / Inspect) tidak dibenarkan pada sistem <strong>iROOMA UMKB</strong>. Sila tutup tetingkap pembangun dan muat semula halaman.
+            </p>
+            <button onclick="window.location.reload()" style="padding:10px 20px;background:#0284c7;color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;">
+              Muat Semula Sistem
+            </button>
+          </div>
+        `;
+      };
+
+      // Semak perubahan dimensi tetingkap luar biasa (DevTools docked)
+      setInterval(function() {
+        const threshold = 160;
+        const widthDiff = window.outerWidth - window.innerWidth > threshold;
+        const heightDiff = window.outerHeight - window.innerHeight > threshold;
+        if (widthDiff || heightDiff) {
+          blockScreen();
+        }
+      }, 1000);
+
+      // Debugger trap apabila konsol dibuka
+      setInterval(function() {
+        const start = performance.now();
+        (function() {}.constructor("debugger")());
+        if (performance.now() - start > 100) {
+          blockScreen();
+        }
+      }, 2000);
+
+      // Kosongkan konsol secara berkala
+      setInterval(function() {
+        if (typeof console !== 'undefined' && console.clear) {
+          console.clear();
+        }
+      }, 1500);
+    })();
   </script>
 </body>
 </html>
