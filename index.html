@@ -552,15 +552,14 @@
               <span x-text="dateError"></span>
             </div>
 
-            <!-- PILIHAN SESI -->
+            <!-- PILIHAN SESI (3 SESI SAHAJA) -->
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Pilih Slot Sesi Masa</label>
               <div class="space-y-2">
                 <template x-for="sesiItem in [
-                  { id: 'Sesi 1: 09:00 AM - 11:00 AM', title: 'Sesi 1 (Pagi)', desc: '09:00 AM – 11:00 AM (2 Jam)' },
-                  { id: 'Sesi 2: 11:30 AM - 01:00 PM', title: 'Sesi 2 (Tengah Hari)', desc: '11:30 AM – 01:00 PM (1.5 Jam)' },
-                  { id: 'Sesi 3: 02:30 PM - 04:30 PM', title: 'Sesi 3 (Petang)', desc: '02:30 PM – 04:30 PM (2 Jam)' },
-                  { id: 'Sesi 4: 09:00 AM - 04:30 PM (Sehari Penuh)', title: 'Sesi 4 (Sehari Penuh)', desc: '09:00 AM – 04:30 PM (Pakej Khas)' }
+                  { id: 'Sesi 1: 9:00AM - 1:00PM', title: 'Sesi 1', desc: '9:00AM - 1:00PM (4 Jam)' },
+                  { id: 'Sesi 2: 2:00PM - 4:30PM', title: 'Sesi 2', desc: '2:00PM - 4:30PM (2.5 Jam)' },
+                  { id: 'Sesi 3: Sehari Penuh', title: 'Sesi 3 (Sehari Penuh)', desc: '9:00AM - 4:30PM (Pakej Khas)' }
                 ]" :key="sesiItem.id">
                   <label class="flex items-center justify-between p-3 border rounded-2xl transition cursor-pointer"
                          :class="[
@@ -789,7 +788,7 @@
         form: {
           tarikh: '',
           tarikhTamat: '',
-          sesi: 'Sesi 1: 09:00 AM - 11:00 AM',
+          sesi: 'Sesi 1: 9:00AM - 1:00PM',
           nama: '',
           email: '',
           telefon: '',
@@ -984,8 +983,8 @@ Tingkat 1, Menara DBKL 1`;
             if (!isOverlap) return false;
 
             if (rSesi === targetSesi) return true;
-            if (rSesi.includes('Sesi 4') && (targetSesi.includes('Sesi 1') || targetSesi.includes('Sesi 2') || targetSesi.includes('Sesi 3'))) return true;
-            if (targetSesi.includes('Sesi 4') && (rSesi.includes('Sesi 1') || rSesi.includes('Sesi 2') || rSesi.includes('Sesi 3'))) return true;
+            if (rSesi.includes('Sesi 3') && (targetSesi.includes('Sesi 1') || targetSesi.includes('Sesi 2'))) return true;
+            if (targetSesi.includes('Sesi 3') && (rSesi.includes('Sesi 1') || rSesi.includes('Sesi 2'))) return true;
 
             return false;
           });
@@ -1129,7 +1128,7 @@ Tingkat 1, Menara DBKL 1`;
           this.form = {
             tarikh: this.minDate,
             tarikhTamat: this.minDate,
-            sesi: 'Sesi 1: 09:00 AM - 11:00 AM',
+            sesi: 'Sesi 1: 9:00AM - 1:00PM',
             nama: '',
             email: '',
             telefon: '',
